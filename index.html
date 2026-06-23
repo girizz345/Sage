@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAGE — TASK MANAGER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://accounts.google.com/gsi/client" async></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+</head>
+<body>
+  <div class="hud-shell">
+
+    <!-- Background container (empty — chimp lives inside calendar) -->
+    <div class="hud-bg" aria-hidden="true"></div>
+
+    <header class="hud-header">
+      <div class="header-left">
+        <span class="hud-logo">SAGE</span>
+      </div>
+      <!-- Absolutely centered greeting -->
+      <div class="header-center">
+        <p id="greeting" class="greeting"></p>
+      </div>
+      <nav class="tab-nav">
+        <button class="tab-btn tab-active" data-tab="tasks">TASKS</button>
+        <button class="tab-btn" data-tab="finance">FINANCE</button>
+        <button class="tab-btn" data-tab="goals">GOALS</button>
+        <button class="tab-btn" data-tab="home">HOME</button>
+        <button class="tab-btn" data-tab="settings">SETTINGS</button>
+      </nav>
+    </header>
+
+    <!-- Proactive alerts strip (shown when alerts exist) -->
+    <div id="alertsStrip" class="alerts-strip hidden"></div>
+
+    <main class="hud-main">
+
+      <!-- LEFT PANEL -->
+      <aside class="panel panel--left">
+
+        <!-- TASKS left content -->
+        <div id="tasksLeftContent" class="panel-content">
+
+          <section class="hud-card briefing-card" id="briefingCard">
+            <div class="briefing-top">
+              <h2 class="section-title">MORNING BRIEFING</h2>
+              <div class="briefing-metrics">
+                <div class="metric-cell">
+                  <span id="urgentCount">0</span>
+                  <small>URGENT</small>
+                </div>
+                <div class="metric-cell">
+                  <span id="dueTodayCount">0</span>
+                  <small>DUE TODAY</small>
+                </div>
+                <div class="metric-cell">
+                  <span id="totalCount">0</span>
+                  <small>TOTAL</small>
+                </div>
+              </div>
+            </div>
+            <div class="briefing-body">
+              <div class="briefing-focus">
+                <h3 class="sub-title">TOP FOCUS</h3>
+                <ol id="topTasks"></ol>
+              </div>
+              <div class="briefing-finance">
+                <h3 class="sub-title">FINANCE</h3>
+                <div class="fin-brief-row">
+                  <span class="fin-brief-label">SAVINGS RATE</span>
+                  <span id="briefingSavingsRate" class="fin-brief-val">—</span>
+                </div>
+                <div id="briefingBills" class="briefing-bills"></div>
+              </div>
+              <!-- Coming Up — populated by JS when items exist -->
+              <div id="briefingComingUp" class="briefing-coming-up"></div>
+              <!-- Goal Watch — populated by JS when at-risk goal exists -->
+              <div id="briefingGoalWatch" class="briefing-goal-watch"></div>
+              <!-- Sage Suggestions — populated by JS daily -->
+              <div id="sageSuggestionsSection" class="sage-suggestions-section hidden"></div>
+            </div>
+          </section>
+
+        </div><!-- /tasksLeftContent -->
+
+        <!-- FINANCE left content -->
+        <div id="financeLeftContent" class="panel-content hidden">
+
+          <section class="hud-card">
+            <h2 class="section-title">MONTHLY SNAPSHOT</h2>
+            <div class="snapshot-grid">
+              <div class="snap-cell">
+                <span id="snapIncome">—</span>
+                <small>INCOME</small>
+              </div>
+              <div class="snap-cell">
+                <span id="snapSpent">—</span>
+                <small>SPENT</small>
+              </div>
+              <div class="snap-cell">
+                <span id="snapSaved">—</span>
+                <small>SAVED</small>
+              </div>
+              <div class="snap-cell">
+                <span id="snapRate" class="snap-rate-val">—</span>
+                <small>SAVINGS RATE</small>
+              </div>
+            </div>
+          </section>
+
+          <section class="hud-card">
+            <h2 class="section-title">SPEND BREAKDOWN</h2>
+            <div id="breakdownChart" class="breakdown-chart">
+              <p class="no-data">No expenses logged this month</p>
+            </div>
+          </section>
+
+          <section class="hud-card">
+            <h2 class="section-title">BILLS</h2>
+            <ul id="finBillList" class="fin-bill-list">
+              <li class="no-data">No bills added yet</li>
+            </ul>
+          </section>
+
+        </div><!-- /financeLeftContent -->
+
+        <!-- GOALS left content -->
+        <div id="goalsLeftContent" class="panel-content hidden">
+
+          <section class="hud-card">
+            <h2 class="section-title">GOAL OVERVIEW</h2>
+            <div id="goalOverviewList" class="goal-overview-list">
+              <p class="no-data">No goals set yet.</p>
+            </div>
+          </section>
+
+          <section class="hud-card">
+            <h2 class="section-title">COMING UP</h2>
+            <div id="comingUpList" class="coming-up-list">
+              <p class="no-data">Nothing in the next 7 days.</p>
+            </div>
+          </section>
+
+          <section class="hud-card">
+            <div class="form-toggle-bar">
+              <h2 class="section-title">WEEKLY PLAN</h2>
+              <button id="genPlanBtn" class="hud-btn hud-btn--accent">[ GEN ]</button>
+            </div>
+            <div id="weeklyPlanView" class="weekly-plan-view">
+              <p class="no-data">Press [ GEN ] to build your week.</p>
+            </div>
+          </section>
+
+        </div><!-- /goalsLeftContent -->
+
+        <!-- HOME left content -->
+        <div id="homeLeftContent" class="panel-content hidden">
+          <section class="hud-card">
+            <h2 class="section-title" style="margin-bottom:10px;">ROOMS</h2>
+            <div id="homeRoomList" class="home-room-list"></div>
+          </section>
+          <section class="hud-card" style="margin-top:10px;">
+            <h2 class="section-title" style="margin-bottom:8px;">SYNC STATUS</h2>
+            <div id="tuyaSyncStatus" class="bank-sync-badge">Not connected</div>
+            <button id="tuyaSyncBtn" class="hud-btn" style="margin-top:8px;width:100%;">[ SYNC DEVICES ]</button>
+          </section>
+        </div>
+
+      </aside>
+
+      <div class="center-column">
+
+        <!-- Workspace mode switcher -->
+        <div class="ws-mode-bar" id="wsModeBar">
+          <button class="ws-mode-btn ws-mode-active" data-ws="calendar">CALENDAR</button>
+          <button class="ws-mode-btn" data-ws="sprint">SPRINT</button>
+          <button class="ws-mode-btn" data-ws="session">SESSION</button>
+          <button class="ws-mode-btn" data-ws="notes">NOTES</button>
+          <button class="ws-mode-btn" data-ws="mission">MISSION</button>
+        </div>
+
+        <!-- CENTER — CALENDAR WORKSPACE -->
+        <!-- Calendar workspace (Tasks tab) -->
+        <section class="workspace-center" id="calendarWorkspace">
+        <!-- Sage mascot — background of calendar -->
+        <svg class="hud-chimp" viewBox="0 0 400 460" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M150 84 C144 63 151 44 156 36"/>
+          <path d="M168 73 C164 51 174 34 182 26"/>
+          <path d="M188 67 C187 44 196 29 200 22"/>
+          <path d="M212 67 C215 44 205 29 200 22"/>
+          <path d="M232 73 C236 51 227 34 218 26"/>
+          <path d="M248 84 C254 63 249 44 244 36"/>
+          <ellipse cx="200" cy="216" rx="148" ry="155"/>
+          <ellipse cx="57"  cy="200" rx="27" ry="37"/>
+          <ellipse cx="57"  cy="200" rx="15" ry="22"/>
+          <ellipse cx="343" cy="200" rx="27" ry="37"/>
+          <ellipse cx="343" cy="200" rx="15" ry="22"/>
+          <path d="M88 158 Q145 114 200 107 Q255 114 312 158"/>
+          <path d="M94 148 Q148 106 200 100 Q252 106 306 148"/>
+          <rect x="111" y="164" width="75" height="45" rx="11"/>
+          <line x1="119" y1="186" x2="178" y2="186"/>
+          <rect x="214" y="164" width="75" height="45" rx="11"/>
+          <line x1="222" y1="186" x2="281" y2="186"/>
+          <path d="M186 182 Q200 177 214 182"/>
+          <line x1="111" y1="183" x2="82"  y2="180"/>
+          <line x1="289" y1="183" x2="318" y2="180"/>
+          <ellipse cx="200" cy="306" rx="81" ry="68"/>
+          <line x1="200" y1="258" x2="200" y2="280"/>
+          <ellipse cx="182" cy="280" rx="12" ry="9"/>
+          <ellipse cx="218" cy="280" rx="12" ry="9"/>
+          <path d="M160 317 Q183 332 200 328 Q217 332 240 317"/>
+          <rect x="240" y="313" width="66" height="7" rx="2"/>
+          <rect x="298" y="312" width="13" height="9" rx="2"/>
+          <circle class="chimp-ash" cx="247" cy="317" r="3.5"/>
+          <path class="chimp-smoke"   d="M250 308 Q255 297 250 286 Q245 275 250 264"/>
+          <path class="chimp-smoke-b" d="M259 306 Q265 295 261 284 Q257 273 262 262"/>
+        </svg>
+        <div class="calendar-hud">
+          <div class="calendar-nav">
+            <button id="calPrevBtn" class="cal-nav-btn">&#8592;</button>
+            <span id="calMonthLabel" class="cal-month-label"></span>
+            <button id="calNextBtn" class="cal-nav-btn">&#8594;</button>
+          </div>
+          <p class="cal-hint">Drag tasks from the list onto a date to schedule them</p>
+          <div id="calendarGrid" class="calendar-grid"></div>
+        </div>
+      </section>
+
+      <!-- SPRINT BOARD workspace -->
+      <section class="workspace-center hidden ws-panel" id="sprintWorkspace">
+        <div class="sprint-hud">
+          <div class="sprint-top-bar">
+            <div class="sprint-view-toggle">
+              <button class="sprint-view-btn sprint-view-active" data-view="kanban">KANBAN</button>
+              <button class="sprint-view-btn" data-view="pipeline">PIPELINE</button>
+            </div>
+            <div class="sprint-stats" id="sprintStats"></div>
+          </div>
+          <div class="sprint-board" id="sprintBoard"></div>
+          <div class="sprint-pipeline hidden" id="sprintPipeline"></div>
+        </div>
+      </section>
+
+      <!-- CODE SESSION TRACKER workspace -->
+      <section class="workspace-center hidden ws-panel" id="sessionWorkspace">
+        <div class="session-hud">
+          <div class="session-active" id="sessionActive">
+            <div class="session-inputs" id="sessionInputs">
+              <input id="sessionProject" class="session-text-input" placeholder="Project / Repo" list="sessionProjectList" autocomplete="off" />
+              <datalist id="sessionProjectList"></datalist>
+              <input id="sessionGoal" class="session-text-input" placeholder="Goal for this session" autocomplete="off" />
+              <button class="hud-btn hud-btn--accent" id="sessionStartBtn">[ START SESSION ]</button>
+            </div>
+            <div class="session-live hidden" id="sessionLive">
+              <div class="session-live-meta">
+                <span class="session-live-project" id="sessionLiveProject"></span>
+                <span class="session-live-goal" id="sessionLiveGoal"></span>
+              </div>
+              <div class="session-live-elapsed" id="sessionLiveElapsed">00:00:00</div>
+              <button class="hud-btn" id="sessionEndBtn">[ END SESSION ]</button>
+            </div>
+          </div>
+          <div class="session-middle">
+            <div class="session-velocity" id="sessionVelocity"></div>
+            <div class="session-meeting-prep" id="sessionMeetingPrep"></div>
+          </div>
+          <div class="session-history" id="sessionHistory"></div>
+          <div class="session-summary" id="sessionSummary"></div>
+        </div>
+      </section>
+
+      <!-- NOTES workspace -->
+      <section class="workspace-center hidden ws-panel" id="notesWorkspace">
+        <div class="notes-hud">
+          <div class="notes-tab-bar" id="notesTabBar">
+            <button class="notes-tab-add" id="notesAddTabBtn">+</button>
+          </div>
+          <div class="notes-toolbar">
+            <span class="notes-save-status" id="notesSaveStatus">SAVED</span>
+            <div style="display:flex;gap:6px;margin-left:auto">
+              <button class="hud-btn" id="notesCopyBtn">[ COPY ]</button>
+              <button class="hud-btn" id="notesDeleteBtn">[ DELETE NOTE ]</button>
+            </div>
+          </div>
+          <textarea class="notes-area" id="notesArea" placeholder="Start typing… auto-saved as you type.&#10;&#10;Tip: Use # for headings, ** text ** for bold, - for lists."></textarea>
+          <div class="notes-preview" id="notesPreview"></div>
+          <div class="notes-footer">
+            <button class="notes-view-toggle" id="notesViewToggle">[ PREVIEW ]</button>
+            <span class="notes-word-count" id="notesWordCount">0 words</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- MISSION CONTROL workspace -->
+      <section class="workspace-center hidden ws-panel" id="missionWorkspace">
+        <div class="mission-hud">
+          <div class="mission-launch-bar">
+            <div class="mission-status-block">
+              <div class="mission-status-label">LAUNCH STATUS</div>
+              <div class="mission-status-badge" id="missionStatusBadge">—</div>
+            </div>
+            <div class="mission-viability-block">
+              <div class="mission-viability-label">MISSION VIABILITY</div>
+              <div class="mission-viability-pct" id="missionViabilityPct">—%</div>
+              <div class="mission-viability-bar-wrap">
+                <div class="mission-viability-bar" id="missionViabilityBar" style="width:0%"></div>
+              </div>
+              <div class="mission-viability-detail" id="missionViabilityDetail"></div>
+            </div>
+            <button class="hud-btn hud-btn--accent" id="missionDebriefBtn">[ AI DEBRIEF ]</button>
+          </div>
+          <div class="mission-main-grid">
+            <div class="mission-panel mission-critical-path-panel">
+              <div class="mission-panel-title">CRITICAL PATH</div>
+              <div id="missionCriticalPath"></div>
+            </div>
+            <div class="mission-panel mission-capacity-panel">
+              <div class="mission-panel-title">WEEK CAPACITY</div>
+              <div id="missionCapacityMap"></div>
+            </div>
+            <div class="mission-panel mission-anomaly-panel">
+              <div class="mission-panel-title">ANOMALY FEED</div>
+              <div id="missionAnomalyFeed"></div>
+            </div>
+          </div>
+          <div class="mission-debrief-panel hidden" id="missionDebriefPanel">
+            <div class="mission-panel-title">TACTICAL DEBRIEF</div>
+            <div class="mission-debrief-content" id="missionDebriefContent"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOME device grid (HOME tab) -->
+      <section class="workspace-center hidden" id="homeWorkspace">
+        <!-- Pinned device control cards -->
+        <div id="homePinnedGrid" class="home-pinned-grid"></div>
+
+        <!-- All-devices picker list -->
+        <div class="home-pool-bar">
+          <span class="home-pool-label">ALL DEVICES</span>
+          <input type="text" id="homeDeviceSearch" class="home-pool-search" placeholder="Search..." autocomplete="off">
+        </div>
+        <div id="homeDevicePool" class="home-device-pool"></div>
+      </section>
+
+      </div><!-- /center-column -->
+
+      <!-- RIGHT PANEL -->
+      <aside class="panel panel--right">
+
+        <!-- TASKS right content -->
+        <div id="tasksRightContent" class="panel-content">
+
+          <section class="hud-card task-form-panel">
+            <div class="form-toggle-bar">
+              <span class="form-toggle-label" id="formToggleLabel">NEW_TASK</span>
+              <button type="button" id="toggleFormBtn" class="add-btn">+</button>
+            </div>
+            <div class="form-body" id="formBody">
+              <form id="taskForm" class="task-form">
+                <div class="form-row">
+                  <label for="title">TASK_TITLE</label>
+                  <input id="title" name="title" placeholder="write task title" required />
+                </div>
+                <div class="form-row">
+                  <label for="description">DESCRIPTION</label>
+                  <input id="description" name="description" placeholder="optional details" />
+                </div>
+                <div class="form-row" id="goalLinkRow" style="display:none">
+                  <label for="taskGoal">LINK GOAL</label>
+                  <select id="taskGoal" name="taskGoal">
+                    <option value="">— unlinked —</option>
+                  </select>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label for="dueDate">DUE DATE</label>
+                    <input id="dueDate" name="dueDate" type="date" />
+                  </div>
+                  <div class="form-row">
+                    <label for="priority">PRIORITY</label>
+                    <select id="priority" name="priority">
+                      <option value="Normal">Normal</option>
+                      <option value="Urgent">Urgent</option>
+                      <option value="Low">Low</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label for="taskTime">TIME</label>
+                    <input id="taskTime" name="taskTime" type="time" />
+                  </div>
+                  <div class="form-row">
+                    <label for="taskVenue">VENUE / LOCATION</label>
+                    <input id="taskVenue" name="taskVenue" placeholder="Room, URL, or address" />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="hud-btn hud-btn--accent">[ SAVE TASK ]</button>
+                  <button type="button" id="resetFormBtn" class="hud-btn">[ CLEAR ]</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- Spacer -->
+          <div class="panel-spacer"></div>
+
+          <section class="task-list-section">
+            <div class="form-toggle-bar">
+              <span class="form-toggle-label">TASK_LIST</span>
+              <span id="taskSummary" class="subtle-text"></span>
+              <button type="button" id="toggleTaskListBtn" class="add-btn">−</button>
+            </div>
+            <div class="form-body open" id="taskListBody">
+              <ul id="taskList" class="task-list"></ul>
+            </div>
+          </section>
+
+        </div><!-- /tasksRightContent -->
+
+        <!-- FINANCE right content -->
+        <div id="financeRightContent" class="panel-content hidden">
+
+          <!-- Income logger -->
+          <section class="hud-card">
+            <div class="form-toggle-bar">
+              <span class="form-toggle-label">INCOME</span>
+              <button type="button" id="toggleIncomeBtn" class="add-btn">+</button>
+            </div>
+            <div class="form-body" id="incomeFormBody">
+              <form id="incomeForm" class="task-form">
+                <div class="form-row">
+                  <label for="incSource">SOURCE</label>
+                  <input id="incSource" placeholder="e.g. Employer, Client" required />
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label for="incAmount">AMOUNT</label>
+                    <input id="incAmount" type="number" min="0" step="0.01" placeholder="0.00" required />
+                  </div>
+                  <div class="form-row">
+                    <label for="incType">TYPE</label>
+                    <select id="incType">
+                      <option value="Salary">Salary</option>
+                      <option value="Freelance">Freelance</option>
+                      <option value="Investment">Investment</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label for="incDate">DATE</label>
+                  <input id="incDate" type="date" required />
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="hud-btn hud-btn--accent">[ LOG INCOME ]</button>
+                  <button type="button" id="resetIncomeBtn" class="hud-btn">[ CLEAR ]</button>
+                </div>
+              </form>
+            </div>
+            <ul id="incomeList" class="fin-list"></ul>
+          </section>
+
+          <!-- Expense logger -->
+          <section class="hud-card">
+            <div class="form-toggle-bar">
+              <span class="form-toggle-label">EXPENSES</span>
+              <button type="button" id="toggleExpenseBtn" class="add-btn">+</button>
+            </div>
+            <div class="form-body" id="expenseFormBody">
+              <form id="expenseForm" class="task-form">
+                <div class="form-row">
+                  <label for="expTitle">TITLE</label>
+                  <input id="expTitle" placeholder="e.g. Groceries" required />
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label for="expAmount">AMOUNT</label>
+                    <input id="expAmount" type="number" min="0" step="0.01" placeholder="0.00" required />
+                  </div>
+                  <div class="form-row">
+                    <label for="expCat">CATEGORY</label>
+                    <select id="expCat">
+                      <option value="Rent">Rent</option>
+                      <option value="Food">Food</option>
+                      <option value="Transport">Transport</option>
+                      <option value="Shopping">Shopping</option>
+                      <option value="Bills">Bills</option>
+                      <option value="Health">Health</option>
+                      <option value="Entertainment">Entertainment</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label for="expDate">DATE</label>
+                  <input id="expDate" type="date" required />
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="hud-btn hud-btn--accent">[ LOG EXPENSE ]</button>
+                  <button type="button" id="resetExpenseBtn" class="hud-btn">[ CLEAR ]</button>
+                </div>
+              </form>
+            </div>
+            <ul id="expenseList" class="fin-list"></ul>
+          </section>
+
+          <!-- Bill manager -->
+          <section class="hud-card">
+            <div class="form-toggle-bar">
+              <span class="form-toggle-label">RECURRING BILLS</span>
+              <button type="button" id="toggleBillBtn" class="add-btn">+</button>
+            </div>
+            <div class="form-body" id="billFormBody">
+              <form id="billForm" class="task-form">
+                <div class="form-row">
+                  <label for="billName">BILL NAME</label>
+                  <input id="billName" placeholder="e.g. Netflix, Rent" required />
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label for="billAmount">AMOUNT</label>
+                    <input id="billAmount" type="number" min="0" step="0.01" placeholder="0.00" required />
+                  </div>
+                  <div class="form-row">
+                    <label for="billDay">DUE DAY</label>
+                    <input id="billDay" type="number" min="1" max="31" placeholder="1–31" required />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="hud-btn hud-btn--accent">[ ADD BILL ]</button>
+                  <button type="button" id="resetBillBtn" class="hud-btn">[ CLEAR ]</button>
+                </div>
+              </form>
+            </div>
+            <ul id="billList" class="fin-list"></ul>
+          </section>
+
+          <!-- CSV Statement Import -->
+          <section class="hud-card">
+            <div class="form-toggle-bar">
+              <span class="form-toggle-label">IMPORT STATEMENT</span>
+              <button type="button" id="toggleCsvBtn" class="add-btn">+</button>
+            </div>
+            <div class="form-body" id="csvFormBody">
+              <div style="padding-top:12px;display:flex;flex-direction:column;gap:10px;">
+                <p class="settings-note">Upload an IDFC First Bank CSV statement. Columns expected: Date, Description, Debit, Credit, Balance.</p>
+                <input type="file" id="csvFileInput" accept=".csv" style="color:var(--text-muted);font-size:0.72rem;" />
+                <button type="button" id="csvImportBtn" class="hud-btn hud-btn--accent">[ PARSE &amp; PREVIEW ]</button>
+              </div>
+              <!-- Preview table injected here by JS -->
+              <div id="csvPreviewContainer"></div>
+            </div>
+          </section>
+
+        </div><!-- /financeRightContent -->
+
+        <!-- GOALS right content -->
+        <div id="goalsRightContent" class="panel-content hidden">
+
+          <!-- Add Goal -->
+          <section class="hud-card">
+            <div class="form-toggle-bar">
+              <span class="form-toggle-label">NEW_GOAL</span>
+              <button type="button" id="toggleGoalBtn" class="add-btn">+</button>
+            </div>
+            <div class="form-body" id="goalFormBody">
+              <form id="goalForm" class="task-form">
+                <div class="form-row">
+                  <label for="goalTitle">TITLE</label>
+                  <input id="goalTitle" placeholder="e.g. Save ₹1,00,000" required />
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label for="goalTarget">TARGET</label>
+                    <input id="goalTarget" type="number" min="0" step="any" placeholder="100" required />
+                  </div>
+                  <div class="form-row">
+                    <label for="goalUnit">UNIT</label>
+                    <input id="goalUnit" placeholder="books / ₹ / km" required />
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label for="goalCat">CATEGORY</label>
+                    <select id="goalCat">
+                      <option value="Financial">Financial</option>
+                      <option value="Health">Health</option>
+                      <option value="Learning">Learning</option>
+                      <option value="Work">Work</option>
+                      <option value="Personal">Personal</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label for="goalDate">TARGET DATE</label>
+                    <input id="goalDate" type="date" required />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="hud-btn hud-btn--accent">[ ADD GOAL ]</button>
+                  <button type="button" id="resetGoalBtn" class="hud-btn">[ CLEAR ]</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- Goals List -->
+          <section class="task-list-section">
+            <div class="section-header">
+              <h2 class="section-title">GOAL_LIST</h2>
+              <span id="goalSummary" class="subtle-text"></span>
+            </div>
+            <div id="goalList" class="goal-list"></div>
+          </section>
+
+          <div class="panel-spacer"></div>
+
+          <!-- Add Reminder -->
+          <section class="hud-card">
+            <div class="form-toggle-bar">
+              <span class="form-toggle-label">NEW_REMINDER</span>
+              <button type="button" id="toggleReminderBtn" class="add-btn">+</button>
+            </div>
+            <div class="form-body" id="reminderFormBody">
+              <form id="reminderForm" class="task-form">
+                <div class="form-row">
+                  <label for="reminderTitle">TITLE</label>
+                  <input id="reminderTitle" placeholder="e.g. Doctor appointment" required />
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label for="reminderDate">DATE</label>
+                    <input id="reminderDate" type="date" required />
+                  </div>
+                  <div class="form-row">
+                    <label for="reminderType">TYPE</label>
+                    <select id="reminderType">
+                      <option value="Personal">Personal</option>
+                      <option value="Bill">Bill</option>
+                      <option value="Event">Event</option>
+                      <option value="Work">Work</option>
+                      <option value="Health">Health</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label for="reminderRecurring">RECURRING</label>
+                  <select id="reminderRecurring">
+                    <option value="none">None</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="yearly">Yearly</option>
+                  </select>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="hud-btn hud-btn--accent">[ ADD REMINDER ]</button>
+                  <button type="button" id="resetReminderBtn" class="hud-btn">[ CLEAR ]</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- Reminders List -->
+          <section class="task-list-section">
+            <div class="section-header">
+              <h2 class="section-title">REMINDERS</h2>
+              <span id="reminderSummary" class="subtle-text"></span>
+            </div>
+            <div id="reminderList" class="reminder-list"></div>
+          </section>
+
+        </div><!-- /goalsRightContent -->
+
+        <!-- HOME right content -->
+        <div id="homeRightContent" class="panel-content hidden">
+          <section class="hud-card">
+            <div class="form-toggle-bar">
+              <span class="form-toggle-label">ADD_DEVICE</span>
+              <button type="button" id="toggleDeviceFormBtn" class="add-btn">+</button>
+            </div>
+            <div class="form-body" id="deviceFormBody">
+              <form id="deviceForm" class="task-form">
+                <div class="form-row">
+                  <label for="deviceName">DEVICE NAME</label>
+                  <input id="deviceName" placeholder="e.g. Bedroom Light" required />
+                </div>
+                <div class="form-row">
+                  <label for="deviceRoom">ROOM</label>
+                  <input id="deviceRoom" placeholder="e.g. Bedroom" required />
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label for="deviceType">TYPE</label>
+                    <select id="deviceType">
+                      <option value="light">💡 Light</option>
+                      <option value="fan">🌀 Fan</option>
+                      <option value="ac">❄️ AC</option>
+                      <option value="tv">📺 TV</option>
+                      <option value="plug">🔌 Plug</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label for="deviceTuyaId">TUYA DEVICE ID</label>
+                    <input id="deviceTuyaId" placeholder="from iot.tuya.com" />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="hud-btn hud-btn--accent">[ ADD DEVICE ]</button>
+                  <button type="button" id="resetDeviceFormBtn" class="hud-btn">[ CLEAR ]</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <div class="panel-spacer"></div>
+
+          <div id="deviceSummary" class="settings-note" style="margin-top:8px;text-align:right;"></div>
+        </div>
+
+      </aside>
+
+    </main>
+
+    <!-- GTA-style minimap -->
+    <div id="minimap" class="minimap minimap--collapsed">
+      <div id="minimapCanvas" class="minimap-canvas"></div>
+      <div class="minimap-hud-overlay">
+        <span class="minimap-compass">N</span>
+        <span id="minimapStatus" class="minimap-status">LOCATING...</span>
+      </div>
+      <button id="minimapCloseBtn" class="minimap-close" title="Collapse map">✕</button>
+    </div>
+
+    <!-- Sage AI Chat (persistent bottom bar) -->
+    <div id="sageChat" class="sage-chat">
+      <div class="sage-chat-bar">
+        <span class="sage-chat-label">SAGE</span>
+        <button id="sageMuteBtn" class="sage-voice-btn sage-voice-btn--vol" title="Toggle voice">VOL</button>
+        <button id="sageMicBtn"  class="sage-voice-btn sage-voice-btn--mic" title="Speak to Sage">MIC</button>
+        <input id="sageInput" class="sage-chat-input" type="text"
+               placeholder="Ask me anything, or clap twice to activate..."
+               autocomplete="off" />
+        <button id="sageSendBtn" class="sage-chat-send" title="Send">→</button>
+        <button id="sageChatToggleBtn" class="sage-chat-toggle" title="Toggle chat history">↑</button>
+      </div>
+      <div id="sageChatPanel" class="sage-chat-panel hidden">
+        <div id="sageChatMessages" class="sage-chat-messages"></div>
+      </div>
+    </div>
+
+    <!-- Settings full-page (shown when SETTINGS tab active) -->
+    <div id="settingsContent" class="settings-page hidden">
+      <div class="settings-page-inner">
+
+        <div class="settings-page-head">
+          <h1 class="section-title">SETTINGS</h1>
+        </div>
+
+        <!-- PROFILE -->
+        <div class="settings-block">
+          <h2 class="settings-block-title">PROFILE</h2>
+          <div class="settings-row">
+            <label class="settings-label">DISPLAY NAME</label>
+            <input id="settingName" type="text" placeholder="Sir" />
+          </div>
+        </div>
+
+        <div class="settings-sep"></div>
+
+        <!-- TASKS -->
+        <div class="settings-block">
+          <h2 class="settings-block-title">TASKS</h2>
+          <div class="settings-row">
+            <label class="settings-label">DEFAULT PRIORITY</label>
+            <select id="settingDefaultPriority">
+              <option value="Normal">Normal</option>
+              <option value="Urgent">Urgent</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">SORT ORDER</label>
+            <select id="settingTaskSort">
+              <option value="created">Date Created</option>
+              <option value="dueDate">Due Date</option>
+              <option value="priority">Priority</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">SHOW COMPLETED TASKS</label>
+            <select id="settingShowCompleted">
+              <option value="yes">Yes</option>
+              <option value="no">No — hide completed</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">OVERDUE ALERT AFTER</label>
+            <select id="settingOverdueDays">
+              <option value="1">1 day</option>
+              <option value="3">3 days</option>
+              <option value="7">7 days</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-sep"></div>
+
+        <!-- FINANCE -->
+        <div class="settings-block">
+          <h2 class="settings-block-title">FINANCE</h2>
+          <div class="settings-row settings-row--top">
+            <label class="settings-label">CURRENCY</label>
+            <div class="currency-grid">
+              <button class="currency-btn" data-currency="USD">USD &nbsp;$</button>
+              <button class="currency-btn" data-currency="INR">INR &nbsp;₹</button>
+              <button class="currency-btn" data-currency="EUR">EUR &nbsp;€</button>
+              <button class="currency-btn" data-currency="GBP">GBP &nbsp;£</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">MONTHLY BUDGET</label>
+            <input id="settingMonthlyBudget" type="number" min="0" step="1" placeholder="e.g. 3000" />
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">SPENDING SPIKE ALERT AT</label>
+            <select id="settingSpendingAlert">
+              <option value="20">20% above average</option>
+              <option value="30">30% above average</option>
+              <option value="40">40% above average</option>
+              <option value="50">50% above average</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">DEFAULT EXPENSE CATEGORY</label>
+            <select id="settingDefaultExpCat">
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Rent">Rent</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Health">Health</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-sep"></div>
+
+        <!-- GOALS -->
+        <div class="settings-block">
+          <h2 class="settings-block-title">GOALS</h2>
+          <div class="settings-row">
+            <label class="settings-label">PROGRESS TRACKING</label>
+            <select id="settingGoalTracking">
+              <option value="manual">Manual — I update progress</option>
+              <option value="auto">Auto — count completed tasks</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">AT-RISK THRESHOLD</label>
+            <select id="settingGoalRisk">
+              <option value="25">Below 25% expected pace</option>
+              <option value="50">Below 50% expected pace</option>
+              <option value="75">Below 75% expected pace</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">WEEKLY PLAN DAY</label>
+            <select id="settingWeekStart">
+              <option value="0">Sunday</option>
+              <option value="1">Monday</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-sep"></div>
+
+        <!-- BANK / GMAIL -->
+        <div class="settings-block">
+          <h2 class="settings-block-title">BANK MONITORING</h2>
+          <p class="settings-note">Connect Gmail to auto-sync IDFC First Bank transaction alerts. Requires a Google Cloud OAuth client ID with Gmail API enabled.</p>
+          <div class="settings-row">
+            <label class="settings-label">GOOGLE CLIENT ID</label>
+            <input id="settingGoogleClientId" type="text" placeholder="123456-xxx.apps.googleusercontent.com" autocomplete="off" />
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">GMAIL CONNECTION</label>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button id="gmailConnectBtn" class="hud-btn gmail-connect-btn">[ CONNECT GMAIL ]</button>
+              <span id="gmailStatusLabel" class="bank-sync-badge">Not connected</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-sep"></div>
+
+        <!-- SMART HOME / TUYA -->
+        <div class="settings-block">
+          <h2 class="settings-block-title">SMART HOME (SMARTLIFE)</h2>
+          <p class="settings-note">Get your Access ID &amp; Secret from iot.tuya.com → Cloud → your project → Overview. Link your Smartlife account under Devices → Link App Account.</p>
+          <div class="settings-row">
+            <label class="settings-label">TUYA ACCESS ID</label>
+            <input id="settingTuyaAccessId" type="text" placeholder="Access ID from iot.tuya.com" autocomplete="off" />
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">TUYA ACCESS SECRET</label>
+            <input id="settingTuyaSecret" type="password" placeholder="Access Secret" autocomplete="off" />
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">DATA CENTER</label>
+            <select id="settingTuyaEndpoint">
+              <option value="https://openapi.tuyain.com">India (tuyain.com)</option>
+              <option value="https://openapi.tuyaus.com">Americas (tuyaus.com)</option>
+              <option value="https://openapi.tuyaeu.com">Europe (tuyaeu.com)</option>
+              <option value="https://openapi.tuyacn.com">China (tuyacn.com)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-sep"></div>
+
+        <!-- VOICE -->
+        <div class="settings-block">
+          <h2 class="settings-block-title">VOICE</h2>
+          <div class="settings-row">
+            <label class="settings-label">TTS PROVIDER</label>
+            <select id="settingTTSProvider">
+              <option value="auto">Auto — OpenAI if key set, else Browser</option>
+              <option value="openai">OpenAI TTS (neural, requires OpenAI key)</option>
+              <option value="browser">Browser only (no API cost)</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">OPENAI VOICE</label>
+            <select id="settingTTSVoice">
+              <option value="onyx">Onyx — deep, authoritative (Recommended)</option>
+              <option value="echo">Echo — clear, neutral male</option>
+              <option value="fable">Fable — warm, expressive</option>
+              <option value="nova">Nova — bright, friendly female</option>
+              <option value="shimmer">Shimmer — soft, calm female</option>
+              <option value="alloy">Alloy — balanced, neutral</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">TTS QUALITY</label>
+            <select id="settingTTSModel">
+              <option value="tts-1-hd">HD — maximum quality (Recommended)</option>
+              <option value="tts-1">Standard — faster, lower cost</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">BROWSER VOICE</label>
+            <select id="settingVoice">
+              <option value="auto">Auto (best English)</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">SPEECH RATE</label>
+            <select id="settingSpeechRate">
+              <option value="0.8">Slow</option>
+              <option value="1" selected>Normal</option>
+              <option value="1.2">Fast</option>
+              <option value="1.5">Very Fast</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">CLAP DETECTION</label>
+            <select id="settingClapDetect">
+              <option value="yes">Enabled — double-clap activates Sage</option>
+              <option value="no">Disabled</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">CLAP SENSITIVITY</label>
+            <select id="settingClapSensitivity">
+              <option value="0.08">High — soft claps trigger it</option>
+              <option value="0.12" selected>Normal</option>
+              <option value="0.20">Low — only loud claps</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">MICROPHONE ACCESS</label>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button id="micAccessToggleBtn" class="hud-btn">[ TURN OFF MIC ]</button>
+              <span id="micAccessStatus" class="bank-sync-badge" style="color:var(--accent-green)">Active</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-sep"></div>
+
+        <!-- API KEYS -->
+        <div class="settings-block">
+          <h2 class="settings-block-title">AI API KEYS</h2>
+          <p class="settings-note">All keys stored locally in your browser only. Sage tries your preferred provider first and falls back through the rest automatically.</p>
+          <div class="settings-row">
+            <label class="settings-label">PREFERRED AI</label>
+            <select id="settingPreferredAI">
+              <option value="auto">Auto — use whichever key is set</option>
+              <option value="anthropic">Anthropic (Claude)</option>
+              <option value="groq">Groq</option>
+              <option value="gemini">Gemini (Google)</option>
+              <option value="openai">OpenAI (GPT)</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">ANTHROPIC KEY</label>
+            <input id="settingAnthropicKey" type="password" placeholder="sk-ant-..." autocomplete="off" />
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">GROQ KEY</label>
+            <input id="settingGroqKey" type="password" placeholder="gsk_..." autocomplete="off" />
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">GEMINI KEY (Google)</label>
+            <input id="settingGeminiKey" type="password" placeholder="AIza..." autocomplete="off" />
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">OPENAI KEY</label>
+            <input id="settingOpenAIKey" type="password" placeholder="sk-..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="settings-sep"></div>
+
+        <!-- ABOUT -->
+        <div class="settings-block">
+          <h2 class="settings-block-title">ABOUT</h2>
+          <div class="settings-about-grid">
+            <div class="settings-about-row">
+              <span class="settings-about-label">VERSION</span>
+              <span class="settings-about-val">2.0.0</span>
+            </div>
+            <div class="settings-about-row">
+              <span class="settings-about-label">STORAGE</span>
+              <span class="settings-about-val">Browser localStorage</span>
+            </div>
+            <div class="settings-about-row">
+              <span class="settings-about-label">FINANCE TRACKING</span>
+              <span class="settings-about-val" id="bankSyncStatusLabel">Manual + Gmail sync (not connected)</span>
+            </div>
+            <div class="settings-about-row">
+              <span class="settings-about-label">API STATUS</span>
+              <span class="settings-about-val" id="apiStatusLabel">No keys configured</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-sep"></div>
+
+        <!-- DATA -->
+        <div class="settings-block">
+          <h2 class="settings-block-title">DATA</h2>
+          <div class="settings-row">
+            <span class="settings-label">EXPORT ALL DATA</span>
+            <button id="exportDataBtn" class="hud-btn">[ DOWNLOAD JSON ]</button>
+          </div>
+          <p class="settings-note">Exports tasks, finance entries, goals and reminders as JSON. API keys are excluded.</p>
+        </div>
+
+        <div class="settings-footer">
+          <button id="saveSettingsBtn" class="hud-btn hud-btn--accent">[ SAVE SETTINGS ]</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /hud-shell -->
+
+  <script src="app.js"></script>
+</body>
+</html>

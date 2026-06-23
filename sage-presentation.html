@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAGE — Product Overview</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a12;
+    color: #e0e0f0;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* ── Cover page ── */
+  .cover {
+    width: 100%;
+    height: 100vh;
+    min-height: 700px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0a0a12 0%, #0d0820 50%, #0a0a12 100%);
+    page-break-after: always;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 40%, rgba(160,80,255,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 80% 60% at 20% 80%, rgba(0,200,255,0.06) 0%, transparent 60%);
+  }
+  .cover-logo {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 80px;
+    letter-spacing: 0.3em;
+    color: #fff;
+    text-shadow: 0 0 40px rgba(160,80,255,0.6), 0 0 80px rgba(160,80,255,0.3);
+    position: relative;
+  }
+  .cover-tagline {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    color: #a050ff;
+    margin-top: 16px;
+    position: relative;
+  }
+  .cover-divider {
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #a050ff, transparent);
+    margin: 40px auto;
+    position: relative;
+  }
+  .cover-subtitle {
+    font-size: 18px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.05em;
+    position: relative;
+  }
+  .cover-date {
+    position: absolute;
+    bottom: 40px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.1em;
+  }
+  .cover-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(160,80,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(160,80,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* ── Page layout ── */
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 60px 60px;
+    page-break-after: always;
+  }
+  .page:last-child { page-break-after: auto; }
+
+  /* ── Section headers ── */
+  .section-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: #a050ff;
+    margin-bottom: 4px;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(160,80,255,0.3);
+  }
+  h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    margin: 32px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 18px;
+    background: #a050ff;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #c8a0ff;
+    margin: 16px 0 6px;
+    letter-spacing: 0.05em;
+  }
+  p { color: rgba(255,255,255,0.7); margin-bottom: 10px; }
+
+  /* ── Feature cards ── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .feature-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(160,80,255,0.2);
+    padding: 18px 20px;
+    border-radius: 2px;
+  }
+  .feature-card-icon { font-size: 22px; margin-bottom: 8px; }
+  .feature-card-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: #a050ff;
+    margin-bottom: 6px;
+  }
+  .feature-card p { font-size: 12px; margin: 0; }
+
+  /* ── Tag pills ── */
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 3px 10px;
+    border: 1px solid rgba(0,200,255,0.35);
+    color: rgba(0,200,255,0.8);
+    background: rgba(0,200,255,0.06);
+  }
+  .tag--purple {
+    border-color: rgba(160,80,255,0.4);
+    color: rgba(160,80,255,0.9);
+    background: rgba(160,80,255,0.06);
+  }
+  .tag--green {
+    border-color: rgba(0,255,150,0.35);
+    color: rgba(0,255,150,0.8);
+    background: rgba(0,255,150,0.05);
+  }
+
+  /* ── Stat row ── */
+  .stats {
+    display: flex;
+    gap: 0;
+    margin: 24px 0;
+    border: 1px solid rgba(160,80,255,0.2);
+  }
+  .stat {
+    flex: 1;
+    padding: 20px;
+    text-align: center;
+    border-right: 1px solid rgba(160,80,255,0.2);
+  }
+  .stat:last-child { border-right: none; }
+  .stat-value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 28px;
+    color: #a050ff;
+    display: block;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+  }
+
+  /* ── Timeline / bullet list ── */
+  .timeline { margin: 16px 0; }
+  .timeline-item {
+    display: flex;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .timeline-item:last-child { border-bottom: none; }
+  .timeline-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #a050ff;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .timeline-dot--cyan { background: #00c8ff; }
+  .timeline-content { flex: 1; }
+  .timeline-title {
+    font-weight: 600;
+    font-size: 13px;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+  .timeline-desc { font-size: 12px; color: rgba(255,255,255,0.55); }
+
+  /* ── Highlight box ── */
+  .highlight {
+    background: rgba(160,80,255,0.07);
+    border-left: 3px solid #a050ff;
+    padding: 14px 18px;
+    margin: 16px 0;
+  }
+  .highlight p { margin: 0; font-size: 13px; color: rgba(255,255,255,0.75); }
+  .highlight--cyan {
+    background: rgba(0,200,255,0.06);
+    border-left-color: #00c8ff;
+  }
+
+  /* ── Architecture box ── */
+  .arch-box {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 20px 24px;
+    line-height: 2;
+    letter-spacing: 0.04em;
+    margin: 16px 0;
+  }
+  .arch-box .cyan { color: #00c8ff; }
+  .arch-box .purple { color: #a050ff; }
+  .arch-box .green { color: #00ff96; }
+
+  /* ── Two column ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+
+  /* ── Page footer ── */
+  .page-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 0.1em;
+  }
+
+  @media print {
+    body { background: #0a0a12; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .cover { height: 100vh; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ COVER ═══ -->
+<div class="cover">
+  <div class="cover-grid"></div>
+  <div class="cover-logo">SAGE</div>
+  <div class="cover-tagline">SMART ASSISTANT FOR GOAL EXECUTION</div>
+  <div class="cover-divider"></div>
+  <div class="cover-subtitle">Product Overview &amp; Feature Summary</div>
+  <div class="cover-date">JUNE 2026 &nbsp;·&nbsp; CONFIDENTIAL</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ PAGE 1 — OVERVIEW ═══ -->
+<div class="page">
+  <div class="section-num">01 / OVERVIEW</div>
+  <h1>What is SAGE?</h1>
+
+  <p>SAGE is a personal productivity and smart home command center built as a zero-dependency, single-page web application. It runs locally on any machine — no cloud subscription, no framework overhead, no build pipeline. Every feature is available offline.</p>
+  <p>Think of it as a private mission control for your work, finances, goals, and home — all in one dark-themed dashboard with an AI assistant built in.</p>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-value">6</span>
+      <div class="stat-label">Core Modules</div>
+    </div>
+    <div class="stat">
+      <span class="stat-value">81</span>
+      <div class="stat-label">Smart Devices Synced</div>
+    </div>
+    <div class="stat">
+      <span class="stat-value">0</span>
+      <div class="stat-label">External Dependencies</div>
+    </div>
+    <div class="stat">
+      <span class="stat-value">1</span>
+      <div class="stat-label">Command to Run</div>
+    </div>
+  </div>
+
+  <h2>Core Modules</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-card-icon">📋</div>
+      <div class="feature-card-title">TASKS &amp; FINANCE</div>
+      <p>Priority task management, income/expense tracking, bill reminders, and savings goals — all persisted in localStorage with no server database.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-card-icon">🚀</div>
+      <div class="feature-card-title">SPRINT BOARD</div>
+      <p>Kanban-style board with drag-and-drop lanes (Backlog → In Progress → Review → Done), inline task creation, and cycle-time tracking.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-card-icon">💻</div>
+      <div class="feature-card-title">CODE SESSION TRACKER</div>
+      <p>Deep-work timer with language tagging, live elapsed display, and session history. Designed for focused engineering sprints.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-card-icon">🛸</div>
+      <div class="feature-card-title">MISSION CONTROL</div>
+      <p>SpaceX-inspired workspace viability dashboard — GO/CAUTION/NO-GO score, anomaly detection, critical-path analysis, and AI debrief generation.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-card-icon">🏠</div>
+      <div class="feature-card-title">SMART HOME</div>
+      <p>Full Tuya/SmartLife integration with server-side proxy, device sync across 81 devices, and per-device ON/OFF control from the dashboard.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-card-icon">🤖</div>
+      <div class="feature-card-title">AI ASSISTANT</div>
+      <p>Natural language AI assistant with OpenAI neural TTS voice (Onyx, HD quality), browser fallback, and context-aware responses across all modules.</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>SAGE — PRODUCT OVERVIEW</span>
+    <span>PAGE 01</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ PAGE 2 — SPRINT + SESSION ═══ -->
+<div class="page">
+  <div class="section-num">02 / SPRINT BOARD &amp; CODE SESSION</div>
+  <h1>Productivity Workspaces</h1>
+
+  <h2>Sprint Board — Kanban Pipeline</h2>
+  <p>Replaced the legacy Timer workspace with a full Kanban board designed for professional sprint management. Tasks move through four stages with drag-and-drop, and the system tracks how long each task spent in each stage.</p>
+
+  <div class="tags">
+    <span class="tag--purple tag">HTML5 DRAG-AND-DROP</span>
+    <span class="tag--purple tag">STAGE HISTORY</span>
+    <span class="tag--purple tag">CYCLE TIME</span>
+    <span class="tag--purple tag">INLINE TASK CREATION</span>
+    <span class="tag--purple tag">PRIORITY LEVELS</span>
+  </div>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-title">Four-Stage Pipeline</div>
+        <div class="timeline-desc">Backlog → In Progress → Review → Done. Each column shows live task count and accepts drops from any other column.</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-title">Inline Task Creation</div>
+        <div class="timeline-desc">Every column header has a + button that expands an inline form — title, priority (Low/Medium/High/Critical), and due date — without leaving the board.</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-title">Stage History &amp; Cycle Time</div>
+        <div class="timeline-desc">Each task stores a stageHistory array. Moving a task records the timestamp and stage, enabling future cycle-time reporting.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Code Session Tracker</h2>
+  <p>Replaced the Habits workspace with a deep-work session tracker tailored to software engineers — track exactly what you're building, in which language, and for how long.</p>
+
+  <div class="tags">
+    <span class="tag">LIVE TIMER</span>
+    <span class="tag">LANGUAGE TAGGING</span>
+    <span class="tag">SESSION HISTORY</span>
+    <span class="tag">FOCUS STREAKS</span>
+  </div>
+
+  <div class="highlight">
+    <p>Sessions are stored in localStorage with start time, duration, language, and description. The HUD shows the live elapsed time and total hours coded today alongside the current session context.</p>
+  </div>
+
+  <div class="page-footer">
+    <span>SAGE — PRODUCT OVERVIEW</span>
+    <span>PAGE 02</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ PAGE 3 — MISSION CONTROL ═══ -->
+<div class="page">
+  <div class="section-num">03 / MISSION CONTROL</div>
+  <h1>SpaceX-Inspired Viability Dashboard</h1>
+
+  <p>Mission Control replaces the Mood tracker with a SpaceX launch-room-inspired workspace that gives working professionals an instant read on whether today is a GO day — and if not, exactly why.</p>
+
+  <div class="highlight">
+    <p><strong style="color:#fff;">The Core Idea:</strong> Just like NASA/SpaceX run GO/NO-GO polls before a launch, Mission Control polls your tasks, deadlines, capacity, and anomalies to give you a daily mission viability score.</p>
+  </div>
+
+  <h2>Viability Score</h2>
+  <div class="two-col">
+    <div>
+      <h3>GO — Green</h3>
+      <p>High viability. No critical anomalies, capacity within range, critical path is clear. You're clear to execute.</p>
+      <h3>CAUTION — Yellow</h3>
+      <p>Some risk factors present — approaching deadlines, capacity near limit, or a non-critical anomaly detected.</p>
+      <h3>NO-GO — Red</h3>
+      <p>Multiple blockers detected. Overdue tasks, over-capacity week, or critical dependency at risk.</p>
+    </div>
+    <div>
+      <h2 style="margin-top:0;">Anomaly Detection</h2>
+      <p>The system continuously monitors for:</p>
+      <div class="timeline" style="margin-top:8px;">
+        <div class="timeline-item">
+          <div class="timeline-dot--cyan timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-desc">Overdue high-priority tasks</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot--cyan timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-desc">Weekly capacity over 100%</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot--cyan timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-desc">Tasks due within 24 hours with no progress</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot--cyan timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-desc">Critical path blockers in the sprint board</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>AI Debrief</h2>
+  <p>One click generates an AI-written mission debrief — a concise natural language analysis of your current state, what's at risk, and what to do today. Uses the same AI cascade as the rest of SAGE (OpenAI / Gemini / local model).</p>
+
+  <div class="tags">
+    <span class="tag--green tag">AI DEBRIEF GENERATION</span>
+    <span class="tag--green tag">CRITICAL PATH ANALYSIS</span>
+    <span class="tag--green tag">CAPACITY BARS (MON–FRI)</span>
+    <span class="tag--green tag">REAL-TIME ANOMALY SCAN</span>
+  </div>
+
+  <div class="page-footer">
+    <span>SAGE — PRODUCT OVERVIEW</span>
+    <span>PAGE 03</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ PAGE 4 — VOICE + AI ═══ -->
+<div class="page">
+  <div class="section-num">04 / AI ASSISTANT &amp; VOICE</div>
+  <h1>Neural Voice &amp; AI Layer</h1>
+
+  <h2>OpenAI Neural TTS — Onyx Voice</h2>
+  <p>SAGE's AI responses are spoken aloud using OpenAI's <strong style="color:#fff;">tts-1-hd</strong> model with the <strong style="color:#fff;">Onyx</strong> voice — a deep, authoritative character that suits an AI command-center assistant. The previous Web Speech API (robotic, OS-dependent) is now the fallback only.</p>
+
+  <div class="highlight--cyan highlight">
+    <p>Cost: ~₹0.25 per 1,000 characters of spoken text. For typical personal use (a few dozen queries per day), the monthly cost is negligible — under ₹30/month.</p>
+  </div>
+
+  <h2>Voice Options Available</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-card-title">ONYX (DEFAULT)</div>
+      <p>Deep, authoritative. Ideal for a command-center assistant. Recommended.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-card-title">ECHO / FABLE / ALLOY</div>
+      <p>Clear neutral, warm expressive, and balanced neutral respectively — all available in Settings.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-card-title">NOVA / SHIMMER</div>
+      <p>Bright friendly and soft calm female voices — selectable per preference.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-card-title">BROWSER FALLBACK</div>
+      <p>If no OpenAI key is set, or the API fails, SAGE automatically falls back to the browser's built-in Web Speech API with no interruption.</p>
+    </div>
+  </div>
+
+  <h2>TTS Architecture</h2>
+  <div class="arch-box">
+    <span class="purple">sageSay(text)</span>
+         ─── checks cfg.openaiKey + cfg.ttsProvider
+              │
+              ├── <span class="cyan">OpenAI path</span>  →  POST /v1/audio/speech  →  Blob  →  Audio()  →  play
+              │         model: tts-1-hd  ·  voice: onyx  ·  speed: from settings
+              │         on error  ──────────────────────────────────────────────────┐
+              │                                                                      ↓
+              └── <span class="green">Browser path</span>  →  SpeechSynthesisUtterance  →  getBestVoice()  →  speak
+  </div>
+
+  <div class="page-footer">
+    <span>SAGE — PRODUCT OVERVIEW</span>
+    <span>PAGE 04</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ PAGE 5 — SMART HOME ═══ -->
+<div class="page">
+  <div class="section-num">05 / SMART HOME</div>
+  <h1>Tuya / SmartLife Integration</h1>
+
+  <p>SAGE connects to the Tuya IoT Cloud API to sync and control all SmartLife-linked devices directly from the dashboard — without leaving the app, without a separate smart home hub interface.</p>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-value">81</span>
+      <div class="stat-label">Devices Discovered</div>
+    </div>
+    <div class="stat">
+      <span class="stat-value">5+</span>
+      <div class="stat-label">Device Categories</div>
+    </div>
+    <div class="stat">
+      <span class="stat-value">0ms</span>
+      <div class="stat-label">Toggle Latency*</div>
+    </div>
+    <div class="stat">
+      <span class="stat-value">30s</span>
+      <div class="stat-label">Auto-Refresh Interval</div>
+    </div>
+  </div>
+  <p style="font-size:11px;color:rgba(255,255,255,0.3);margin-top:-8px;">* Excluding network round-trip to Tuya India data center</p>
+
+  <h2>How It Works</h2>
+
+  <div class="arch-box">
+Browser  ──→  <span class="cyan">/api/tuya/*</span>  ──→  node server.js (proxy)  ──→  <span class="purple">openapi.tuyain.com</span>
+                  (same-origin, no CORS)         (HTTPS, server-to-server)
+
+  HMAC-SHA256 signing:
+    strToSign = <span class="green">accessId</span> + accessToken + timestamp + nonce
+              + METHOD + "\n" + sha256(body) + "\n\n" + path
+    sign = HMAC(secret, strToSign).toUpperCase()
+  </div>
+
+  <div class="two-col">
+    <div>
+      <h2>Problems Solved</h2>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-title">CORS Blocked</div>
+            <div class="timeline-desc">Tuya only allows requests from its own domains. Fixed with a server-side proxy in node — browser calls localhost, proxy forwards to Tuya.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-title">Only 20 of 81 Devices</div>
+            <div class="timeline-desc">Tuya paginates at ~20 per page regardless of page_size parameter. Fixed with a has_more + last_row_key loop.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-title">Toggle Never Worked</div>
+            <div class="timeline-desc">Different device categories use different switch codes (switch_led for lights, switch_1 for sockets). Fixed with guessSwitchCode() that reads the device's status array.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-title">Sign Invalid Error</div>
+            <div class="timeline-desc">Token endpoint uses a different signing format (no access_token in the string). Fixed with correct per-endpoint signing logic.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>Device Dashboard UX</h2>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot--cyan timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-title">Sync All Devices</div>
+            <div class="timeline-desc">One button syncs all 81 devices, reads their real on/off state, and categorises them (light, fan, AC, TV, plug).</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot--cyan timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-title">Searchable Device List</div>
+            <div class="timeline-desc">All devices shown in a filterable list in the main area. Click any device to pin it as a control card.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot--cyan timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-title">Pinned Control Cards</div>
+            <div class="timeline-desc">Only selected devices appear as ON/OFF cards at the top — no clutter, no quota issues, full control.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot--cyan timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-title">Auto-Refresh + Error Feedback</div>
+            <div class="timeline-desc">Device states refresh every 30 seconds. Toggle failures flash red with a human-readable error reason.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>SAGE — PRODUCT OVERVIEW</span>
+    <span>PAGE 05</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ PAGE 6 — TECH ═══ -->
+<div class="page">
+  <div class="section-num">06 / TECHNICAL ARCHITECTURE</div>
+  <h1>Stack &amp; Design Decisions</h1>
+
+  <h2>Technology Stack</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-card-title">FRONTEND</div>
+      <p>Vanilla HTML5, CSS3, and JavaScript. No React, no Vue, no build step. The entire UI is a single <code style="color:#a050ff;">index.html</code> + <code style="color:#a050ff;">app.js</code> + <code style="color:#a050ff;">styles.css</code>.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-card-title">BACKEND</div>
+      <p>Node.js HTTP server (<code style="color:#a050ff;">server.js</code>, ~65 lines). Serves static files and proxies Tuya API calls. Zero npm packages installed.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-card-title">DATA PERSISTENCE</div>
+      <p>All user data (tasks, finances, goals, devices, settings) stored in browser localStorage. No database, no cloud sync required. Works fully offline.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-card-title">AI INTEGRATION</div>
+      <p>OpenAI API for chat completions and TTS. Falls back to Gemini, then to a local model. TTS fallback to Web Speech API. All keys stored client-side in settings.</p>
+    </div>
+  </div>
+
+  <h2>Key Design Principles</h2>
+  <div class="highlight">
+    <p><strong style="color:#fff;">Zero friction to run:</strong> <code style="color:#a050ff;">node server.js</code> → open browser. No npm install, no environment setup, no Docker. The whole app is three files.</p>
+  </div>
+  <div class="highlight--cyan highlight">
+    <p><strong style="color:#fff;">Privacy first:</strong> All data stays on your machine. AI API keys are stored locally in the browser. No telemetry, no accounts, no cloud dependency.</p>
+  </div>
+
+  <h2>Deployment</h2>
+  <div class="arch-box">
+  <span class="green">$ node server.js</span>          # or: PORT=8080 node server.js
+
+    SAGE running at → <span class="cyan">http://localhost:3000</span>
+
+  File serving:   static files from working directory
+  API proxy:      /api/tuya/* → openapi.tuyain.com (HTTPS)
+  Auth:           HMAC-SHA256 signed headers per Tuya post-2021 spec
+  </div>
+
+  <h2>What's Next</h2>
+  <div class="tags">
+    <span class="tag--purple tag">VOICE COMMANDS</span>
+    <span class="tag--purple tag">ROOM-BASED DEVICE GROUPING</span>
+    <span class="tag--purple tag">DEVICE SCHEDULES / AUTOMATIONS</span>
+    <span class="tag--purple tag">MULTI-USER SUPPORT</span>
+    <span class="tag--purple tag">MOBILE PWA</span>
+    <span class="tag--purple tag">ENERGY USAGE TRACKING</span>
+  </div>
+
+  <div class="page-footer">
+    <span>SAGE — PRODUCT OVERVIEW</span>
+    <span>PAGE 06</span>
+  </div>
+</div>
+
+</body>
+</html>
